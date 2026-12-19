@@ -1,11 +1,11 @@
 import { test } from '../src/fixtures/test-fixtures';
 
-test('Verify sauce demo login page is loading properly', async ({ loginPage }) => {
+test('Verify sauce demo login page is loading properly @smoke', async ({ loginPage }) => {
   await loginPage.open();
   await loginPage.expectLoginFormVisible();
 });
 
-test('Verify user can successfully log in with valid credentials', async ({
+test('Verify user can successfully log in with valid credentials @smoke', async ({
   loginPage,
   inventoryPage,
 }) => {
