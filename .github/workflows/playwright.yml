@@ -27,11 +27,24 @@ jobs:
       - name: Check types, lint, and formatting
         run: npm run check
 
-      - name: Install Playwright browsers
+      - name: Install Playwright browsers for pull request suite
+        if: ${{ github.event_name == 'pull_request' }}
         run: npx playwright install --with-deps
 
-      - name: Run Playwright tests
+      - name: Install Chromium for post-merge smoke tests
+        if: ${{ github.event_name == 'push' }}
+        run: npx playwright install --with-deps chromium
+
+      - name: Run full Playwright suite on pull requests
+        if: ${{ github.event_name == 'pull_request' }}
         run: npx playwright test
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+      - name: Run smoke tests after merge
+        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+        run: npx playwright test --grep @smoke --project=chromium
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
