@@ -2,15 +2,17 @@ import { Locator, Page, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class LoginPage extends BasePage {
-  readonly emailInput: Locator;
+  readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
+  readonly errorMessage: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.emailInput = page.getByLabel(/email|username/i);
-    this.passwordInput = page.getByLabel(/password/i);
-    this.loginButton = page.getByRole('button', { name: /log in|sign in/i }).first();
+    this.usernameInput = page.getByPlaceholder('Username');
+    this.passwordInput = page.getByPlaceholder('Password');
+    this.loginButton = page.getByRole('button', { name: 'Login' });
+    this.errorMessage = page.locator('[data-test="error"]');
   }
 
   async open(): Promise<void> {
@@ -18,14 +20,18 @@ export class LoginPage extends BasePage {
   }
 
   async login(username: string, password: string): Promise<void> {
-    await this.emailInput.fill(username);
+    await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
 
   async expectLoginFormVisible(): Promise<void> {
-    await expect(this.emailInput).toBeVisible();
+    await expect(this.usernameInput).toBeVisible();
     await expect(this.passwordInput).toBeVisible();
     await expect(this.loginButton).toBeVisible();
+  }
+
+  async expectLoginError(message: RegExp): Promise<void> {
+    await expect(this.errorMessage).toContainText(message);
   }
 }
