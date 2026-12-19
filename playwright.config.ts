@@ -3,7 +3,7 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const baseURL = process.env.BASE_URL || 'https://playwright.dev';
+const baseURL = process.env.BASE_URL || 'https://www.saucedemo.com';
 
 export default defineConfig({
   testDir: './tests',
