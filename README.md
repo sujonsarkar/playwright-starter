@@ -27,8 +27,8 @@ npm run test:report      # open the HTML report
 npm run check            # typecheck, lint, and check formatting
 ```
 
-Without credentials, the login test is skipped locally. CI requires `TEST_USERNAME` and
-`TEST_PASSWORD` secrets and fails clearly if either is missing.
+Without credentials, the successful-login test is skipped. The login page and negative login tests
+still run in CI without `TEST_USERNAME` and `TEST_PASSWORD` secrets.
 
 ## Layout
 
