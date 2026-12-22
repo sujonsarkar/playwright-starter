@@ -36,10 +36,12 @@ Hello,
 
 The post-merge Playwright smoke test run has finished.
 
-- Total: ${counts.total}
-- Passed: ${counts.passed}
-- Failed: ${counts.failed}
-- Skipped: ${counts.skipped}
+| Result | Count |
+| --- | ---: |
+| Total | ${counts.total} |
+| Passed | ${counts.passed} |
+| Failed | ${counts.failed} |
+| Skipped | ${counts.skipped} |
 
 Commit: ${process.env.GITHUB_SHA}
 Workflow run: ${runUrl}
