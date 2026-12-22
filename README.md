@@ -29,7 +29,7 @@ npm run test:report      # open the HTML report
 npm run check            # typecheck, lint, and check formatting
 ```
 
-To run a group manually in GitHub, open **Actions → Playwright Tests → Run workflow**, choose the
+To run a group manually in GitHub, open **Actions → Automation Test Execution → Run workflow**, choose the
 branch and `smoke` or `regression`, then start the workflow. The optional branch name field overrides
 the branch selector when filled; leave it blank to use the selector. Manual smoke runs use Chromium;
 manual regression runs cover Chromium, Firefox, and WebKit. Pushes to `main` or `master` continue to
