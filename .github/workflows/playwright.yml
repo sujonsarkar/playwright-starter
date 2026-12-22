@@ -44,10 +44,37 @@ jobs:
 
       - name: Run smoke tests after merge
         if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
-        run: npx playwright test --grep @smoke --project=chromium
+        run: npx playwright test --grep @smoke --project=chromium --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: smoke-results.json
+
+      - name: Build smoke test email template
+        if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+        run: node .github/scripts/create-smoke-email-template.mjs
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          SMOKE_EMAIL_TO: ${{ vars.SMOKE_EMAIL_TO }}
+
+      - name: Send smoke test email through Gmail
+        if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+        run: python3 .github/scripts/send-smoke-email.py
+        env:
+          GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SMOKE_EMAIL_TO: ${{ vars.SMOKE_EMAIL_TO }}
+
+      - name: Upload smoke test email template
+        if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-email-template
+          path: smoke-email-template.md
+          if-no-files-found: error
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
