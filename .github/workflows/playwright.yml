@@ -69,41 +69,46 @@ jobs:
 
       - name: Run smoke tests on demand
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke' }}
-        run: npx playwright test --grep @smoke --project=chromium --reporter=list
+        run: npx playwright test --grep @smoke --project=chromium --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: smoke-results.json
 
       - name: Run regression tests on demand
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'regression' }}
-        run: npx playwright test --grep @regression --reporter=list
+        run: npx playwright test --grep @regression --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: smoke-results.json
 
-      - name: Build smoke test email template
-        if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+      - name: Build test result email template
+        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch') }}
         run: node .github/scripts/create-smoke-email-template.mjs
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SERVER_URL: ${{ github.server_url }}
+          RUN_TYPE: ${{ github.event_name == 'workflow_dispatch' && 'Manual' || 'Post-merge' }}
+          TEST_GROUP: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group || 'smoke' }}
+          TESTED_BRANCH: ${{ github.event.inputs.branch_name || github.ref_name }}
           SMOKE_EMAIL_TO: ${{ vars.SMOKE_EMAIL_TO }}
 
-      - name: Send smoke test email through Gmail
-        if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+      - name: Send test result email through Gmail
+        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch') }}
         run: python3 .github/scripts/send-smoke-email.py
         env:
           GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SMOKE_EMAIL_TO: ${{ vars.SMOKE_EMAIL_TO }}
 
-      - name: Upload smoke test email template
-        if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+      - name: Upload test result email template
+        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch') }}
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-test-email-template
+          name: test-result-email-template
           path: smoke-email-template.md
           if-no-files-found: error
 

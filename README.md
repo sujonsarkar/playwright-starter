@@ -46,8 +46,9 @@ repository secrets:
 - `GMAIL_APP_PASSWORD`: an app password for that account. Google requires 2-Step Verification to
   create an app password; use it instead of your regular Gmail password.
 
-The workflow sends the email after smoke tests finish, including when a smoke test fails. It also
-keeps the email template in the GitHub Actions summary and as an artifact.
+The workflow sends the email after post-merge smoke tests and manually selected smoke or regression
+runs finish, including when a test fails. It also keeps the email template in the GitHub Actions
+summary and as an artifact.
 
 ## Layout
 
