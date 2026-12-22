@@ -21,11 +21,19 @@ secret store; never commit them.
 ```bash
 npm test                 # run all configured browsers
 npm run test:chromium    # run Chromium only
+npm run test:smoke       # run the smoke group
+npm run test:regression  # run the full regression group
 npm run test:headed      # watch the browser
 npm run test:ui          # use Playwright UI mode
 npm run test:report      # open the HTML report
 npm run check            # typecheck, lint, and check formatting
 ```
+
+To run a group manually in GitHub, open **Actions → Automation Test Execution → Run workflow**, choose the
+branch and `smoke` or `regression`, then start the workflow. The optional branch name field overrides
+the branch selector when filled; leave it blank to use the selector. Manual smoke runs use Chromium;
+manual regression runs cover Chromium, Firefox, and WebKit. Pushes to `main` or `master` continue to
+run the Chromium smoke group automatically.
 
 Without credentials, the successful-login test is skipped. The login page and negative login tests
 still run in CI without `TEST_USERNAME` and `TEST_PASSWORD` secrets.

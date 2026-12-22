@@ -1,10 +1,25 @@
-name: Playwright Tests
+name: Automation Test Execution
 
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      branch_name:
+        description: Branch to checkout for testing (leave blank to use the Run workflow branch selector)
+        type: string
+        required: false
+        default: ''
+      test_group:
+        description: Test group to run
+        type: choice
+        required: true
+        default: smoke
+        options:
+          - smoke
+          - regression
 
 permissions:
   contents: read
@@ -15,6 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch_name || github.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -27,12 +44,12 @@ jobs:
       - name: Check types, lint, and formatting
         run: npm run check
 
-      - name: Install Playwright browsers for pull request suite
-        if: ${{ github.event_name == 'pull_request' }}
+      - name: Install all Playwright browsers
+        if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.test_group == 'regression') }}
         run: npx playwright install --with-deps
 
-      - name: Install Chromium for post-merge smoke tests
-        if: ${{ github.event_name == 'push' }}
+      - name: Install Chromium for smoke tests
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke') }}
         run: npx playwright install --with-deps chromium
 
       - name: Run full Playwright suite on pull requests
@@ -49,6 +66,20 @@ jobs:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: smoke-results.json
+
+      - name: Run smoke tests on demand
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke' }}
+        run: npx playwright test --grep @smoke --project=chromium --reporter=list
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+      - name: Run regression tests on demand
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'regression' }}
+        run: npx playwright test --grep @regression --reporter=list
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
 
       - name: Build smoke test email template
         if: ${{ always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
