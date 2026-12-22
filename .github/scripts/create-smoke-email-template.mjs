@@ -29,22 +29,17 @@ const overall =
   typeof counts.failed !== 'number' ? 'UNAVAILABLE' : counts.failed === 0 ? 'PASSED' : 'FAILED';
 const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
 const recipient = process.env.SMOKE_EMAIL_TO || '[recipient]';
-const runType = process.env.RUN_TYPE || 'Post-merge';
-const testGroup = process.env.TEST_GROUP || 'smoke';
 const testedBranch = process.env.TESTED_BRANCH || 'unknown';
-const email = `Subject: ${runType} ${testGroup} tests ${overall} (${counts.passed}/${counts.total} passed)
+const email = `Subject: Automation test results ${overall} (${counts.passed} passed, ${counts.failed} failed)
 To: ${recipient}
 
 Hello,
 
-The ${runType.toLowerCase()} Playwright ${testGroup} test run has finished.
+The Playwright automation test run has finished.
 
-| Result | Count |
-| --- | ---: |
-| Total | ${counts.total} |
-| Passed | ${counts.passed} |
-| Failed | ${counts.failed} |
-| Skipped | ${counts.skipped} |
+| Test Category | Pass | Fail |
+| --- | ---: | ---: |
+| Automation | ${counts.passed} | ${counts.failed} |
 
 Commit: ${process.env.GITHUB_SHA}
 Branch: ${testedBranch}
@@ -59,6 +54,6 @@ writeFileSync('smoke-email-template.md', email);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
-    `## ${runType} ${testGroup} test email template\n\n${email}\n`,
+    `## Automation test email template\n\n${email}\n`,
   );
 }
