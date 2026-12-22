@@ -30,6 +30,17 @@ npm run check            # typecheck, lint, and check formatting
 Without credentials, the successful-login test is skipped. The login page and negative login tests
 still run in CI without `TEST_USERNAME` and `TEST_PASSWORD` secrets.
 
+Post-merge smoke results are emailed through Gmail SMTP. In the repository's **Settings → Secrets and
+variables → Actions**, add the variable `SMOKE_EMAIL_TO` with the recipient address, and add these
+repository secrets:
+
+- `GMAIL_USERNAME`: the Gmail account that will send the report.
+- `GMAIL_APP_PASSWORD`: an app password for that account. Google requires 2-Step Verification to
+  create an app password; use it instead of your regular Gmail password.
+
+The workflow sends the email after smoke tests finish, including when a smoke test fails. It also
+keeps the email template in the GitHub Actions summary and as an artifact.
+
 ## Layout
 
 ```text
