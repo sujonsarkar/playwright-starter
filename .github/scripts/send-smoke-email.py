@@ -33,13 +33,28 @@ def markdown_to_html(body):
                 index += 1
 
             if rows:
-                header = "".join(f"<th>{escape(cell)}</th>" for cell in rows[0])
+                header = "".join(
+                    f'<th width="{220 if cell_index == 0 else 100}" '
+                    f'style="border:1px solid #c9d1d9;background-color:#f1f3f4;'
+                    f'padding:10px 14px;text-align:{"left" if cell_index == 0 else "center"};'
+                    f'font-weight:600">{escape(cell)}</th>'
+                    for cell_index, cell in enumerate(rows[0])
+                )
                 data_rows = "".join(
-                    "<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>"
+                    "<tr>"
+                    + "".join(
+                        f'<td width="{220 if cell_index == 0 else 100}" '
+                        f'style="border:1px solid #c9d1d9;padding:10px 14px;'
+                        f'text-align:{"left" if cell_index == 0 else "center"}">'
+                        f"{escape(cell)}</td>"
+                        for cell_index, cell in enumerate(row)
+                    )
+                    + "</tr>"
                     for row in rows[1:]
                 )
                 html_lines.append(
-                    '<table style="border-collapse:collapse;margin:16px 0;min-width:280px">'
+                    '<table width="420" cellpadding="0" cellspacing="0" '
+                    'style="border-collapse:collapse;margin:16px 0;width:420px;max-width:100%">'
                     f"<thead><tr>{header}</tr></thead><tbody>{data_rows}</tbody></table>"
                 )
             continue
@@ -62,8 +77,6 @@ def markdown_to_html(body):
     return (
         '<html><body style="font-family:Arial,sans-serif;color:#222;line-height:1.5">'
         + "".join(html_lines)
-        + '<style>th,td{border:1px solid #d0d7de;padding:8px 12px;text-align:left} '
-        "th{background:#f6f8fa} td:last-child,th:last-child{text-align:right}</style>"
         + "</body></html>"
     )
 
