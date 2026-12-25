@@ -30,12 +30,12 @@ const overall =
 const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
 const recipient = process.env.SMOKE_EMAIL_TO || '[recipient]';
 const testedBranch = process.env.TESTED_BRANCH || 'unknown';
-const email = `Subject: Automation test results ${overall} (${counts.passed} passed, ${counts.failed} failed)
+const email = `Subject: Automation test run ${overall.toLowerCase()} (${counts.passed} passed, ${counts.failed} failed)
 To: ${recipient}
 
 Hello,
 
-The Playwright automation test run has finished.
+The Playwright test run is complete.
 
 | Test Category | Pass | Fail |
 | --- | ---: | ---: |
