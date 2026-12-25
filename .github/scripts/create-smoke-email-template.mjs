@@ -29,19 +29,20 @@ const overall =
   typeof counts.failed !== 'number' ? 'UNAVAILABLE' : counts.failed === 0 ? 'PASSED' : 'FAILED';
 const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
 const recipient = process.env.SMOKE_EMAIL_TO || '[recipient]';
-const email = `Subject: Post-merge smoke tests ${overall} (${counts.passed}/${counts.total} passed)
+const testedBranch = process.env.TESTED_BRANCH || 'unknown';
+const email = `Subject: Automation test run ${overall.toLowerCase()} (${counts.passed} passed, ${counts.failed} failed)
 To: ${recipient}
 
 Hello,
 
-The post-merge Playwright smoke test run has finished.
+The Playwright test run is complete.
 
-- Total: ${counts.total}
-- Passed: ${counts.passed}
-- Failed: ${counts.failed}
-- Skipped: ${counts.skipped}
+| Test Category | Pass | Fail |
+| --- | ---: | ---: |
+| Automation | ${counts.passed} | ${counts.failed} |
 
 Commit: ${process.env.GITHUB_SHA}
+Branch: ${testedBranch}
 Workflow run: ${runUrl}
 
 Regards,
@@ -53,6 +54,6 @@ writeFileSync('smoke-email-template.md', email);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
-    `## Post-merge smoke test email template\n\n${email}\n`,
+    `## Automation test email template\n\n${email}\n`,
   );
 }
