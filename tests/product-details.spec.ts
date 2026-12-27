@@ -1,4 +1,6 @@
 import { expect, test } from '../src/fixtures/test-fixtures';
+import { storeProducts } from '../src/test-data/store-data';
+import { sauceDemoUsers } from '../src/test-data/users';
 
 /** @group regression */
 test.describe('Product details page', { tag: '@regression' }, () => {
@@ -10,12 +12,14 @@ test.describe('Product details page', { tag: '@regression' }, () => {
       productDetailsPage,
     }) => {
       await loginPage.open();
-      await loginPage.login('standard_user', 'secret_sauce');
-      await inventoryPage.openProduct('Sauce Labs Backpack');
+      await loginPage.login(sauceDemoUsers.standard.username, sauceDemoUsers.standard.password);
+      await inventoryPage.openProduct(storeProducts.backpack.name);
       await productDetailsPage.expectLoaded();
-      await expect(productDetailsPage.name).toHaveText('Sauce Labs Backpack');
-      await expect(productDetailsPage.price).toHaveText('$29.99');
-      await expect(productDetailsPage.description).toContainText('Sly Pack');
+      await expect(productDetailsPage.name).toHaveText(storeProducts.backpack.name);
+      await expect(productDetailsPage.price).toHaveText(storeProducts.backpack.price);
+      await expect(productDetailsPage.description).toContainText(
+        storeProducts.backpack.descriptionText,
+      );
     });
   });
 });

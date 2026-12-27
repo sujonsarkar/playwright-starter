@@ -1,4 +1,5 @@
 import { test } from '../src/fixtures/test-fixtures';
+import { invalidLoginData, sauceDemoUsers } from '../src/test-data/users';
 
 /** @group regression */
 test.describe('Login regression scenarios', { tag: '@regression' }, () => {
@@ -27,38 +28,38 @@ test.describe('Login regression scenarios', { tag: '@regression' }, () => {
 
     test('Shows the lockout message for a locked out user', async ({ loginPage }) => {
       await loginPage.open();
-      await loginPage.login('locked_out_user', 'secret_sauce');
+      await loginPage.login(sauceDemoUsers.lockedOut.username, sauceDemoUsers.lockedOut.password);
       await loginPage.expectLoginError(/Sorry, this user has been locked out/);
     });
   });
 
   test('Rejects an invalid username', async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.login('invalid_user', 'secret_sauce');
+    await loginPage.login(invalidLoginData.username, sauceDemoUsers.standard.password);
     await loginPage.expectLoginError(/Username and password do not match/);
   });
 
   test('Rejects an invalid password', async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.login('standard_user', 'invalid_password');
+    await loginPage.login(sauceDemoUsers.standard.username, invalidLoginData.password);
     await loginPage.expectLoginError(/Username and password do not match/);
   });
 
   test('Rejects an invalid username and password', async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.login('invalid_user', 'invalid_password');
+    await loginPage.login(invalidLoginData.username, invalidLoginData.password);
     await loginPage.expectLoginError(/Username and password do not match/);
   });
 
   test('Requires a username', async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.login('', 'secret_sauce');
+    await loginPage.login('', sauceDemoUsers.standard.password);
     await loginPage.expectLoginError(/Username is required/);
   });
 
   test('Requires a password', async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.login('standard_user', '');
+    await loginPage.login(sauceDemoUsers.standard.username, '');
     await loginPage.expectLoginError(/Password is required/);
   });
 });

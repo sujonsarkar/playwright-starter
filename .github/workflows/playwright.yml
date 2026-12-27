@@ -5,6 +5,8 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: '0 14 * * 1-5'
   workflow_dispatch:
     inputs:
       branch_name:
@@ -49,7 +51,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Install Chromium for smoke tests
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke') }}
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke') }}
         run: npx playwright install --with-deps chromium
 
       - name: Run full Playwright suite on pull requests
@@ -60,7 +62,7 @@ jobs:
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
 
       - name: Run smoke tests after merge
-        if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+        if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'schedule' }}
         run: npx playwright test --grep @smoke --project=chromium --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
@@ -84,7 +86,7 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: smoke-results.json
 
       - name: Build test result email template
-        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch') }}
+        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         run: node .github/scripts/create-smoke-email-template.mjs
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -95,7 +97,7 @@ jobs:
           SMOKE_EMAIL_TO: ${{ vars.SMOKE_EMAIL_TO }}
 
       - name: Send test result email through Gmail
-        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch') }}
+        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         run: python3 .github/scripts/send-smoke-email.py
         env:
           GMAIL_USERNAME: ${{ secrets.GMAIL_USERNAME }}
@@ -103,7 +105,7 @@ jobs:
           SMOKE_EMAIL_TO: ${{ vars.SMOKE_EMAIL_TO }}
 
       - name: Upload test result email template
-        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch') }}
+        if: ${{ always() && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         uses: actions/upload-artifact@v4
         with:
           name: test-result-email-template
