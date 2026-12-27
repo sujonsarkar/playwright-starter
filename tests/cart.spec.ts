@@ -1,4 +1,6 @@
 import { expect, test } from '../src/fixtures/test-fixtures';
+import { storeProducts } from '../src/test-data/store-data';
+import { sauceDemoUsers } from '../src/test-data/users';
 
 /** @group regression */
 test.describe('Cart page', { tag: '@regression' }, () => {
@@ -10,20 +12,20 @@ test.describe('Cart page', { tag: '@regression' }, () => {
       cartPage,
     }) => {
       await loginPage.open();
-      await loginPage.login('standard_user', 'secret_sauce');
-      await inventoryPage.addToCart('Sauce Labs Backpack');
-      await inventoryPage.addToCart('Sauce Labs Bike Light');
+      await loginPage.login(sauceDemoUsers.standard.username, sauceDemoUsers.standard.password);
+      await inventoryPage.addToCart(storeProducts.backpack.name);
+      await inventoryPage.addToCart(storeProducts.bikeLight.name);
       await inventoryPage.expectCartCount(2);
 
       await inventoryPage.openCart();
       await cartPage.expectLoaded();
       await cartPage.expectItemCount(2);
-      await cartPage.expectItemPresent('Sauce Labs Backpack');
-      await cartPage.expectItemPresent('Sauce Labs Bike Light');
-      await cartPage.remove('Sauce Labs Backpack');
+      await cartPage.expectItemPresent(storeProducts.backpack.name);
+      await cartPage.expectItemPresent(storeProducts.bikeLight.name);
+      await cartPage.remove(storeProducts.backpack.name);
       await cartPage.expectItemCount(1);
-      await cartPage.expectItemAbsent('Sauce Labs Backpack');
-      await cartPage.expectItemPresent('Sauce Labs Bike Light');
+      await cartPage.expectItemAbsent(storeProducts.backpack.name);
+      await cartPage.expectItemPresent(storeProducts.bikeLight.name);
       await expect(inventoryPage.cartBadge).toHaveText('1');
     });
   });

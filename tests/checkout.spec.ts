@@ -1,4 +1,6 @@
 import { test } from '../src/fixtures/test-fixtures';
+import { storeProducts } from '../src/test-data/store-data';
+import { sauceDemoUsers } from '../src/test-data/users';
 import { FakerData } from '../src/utils/FakerData';
 
 /** @group regression */
@@ -14,8 +16,8 @@ test.describe('Checkout page', { tag: '@regression' }, () => {
       }) => {
         const customer = await new FakerData().createCustomer();
         await loginPage.open();
-        await loginPage.login('standard_user', 'secret_sauce');
-        await inventoryPage.addToCart('Sauce Labs Backpack');
+        await loginPage.login(sauceDemoUsers.standard.username, sauceDemoUsers.standard.password);
+        await inventoryPage.addToCart(storeProducts.backpack.name);
         await inventoryPage.openCart();
         await cartPage.checkout();
 
@@ -41,9 +43,9 @@ test.describe('Checkout page', { tag: '@regression' }, () => {
     }) => {
       const customer = await new FakerData().createCustomer();
       await loginPage.open();
-      await loginPage.login('standard_user', 'secret_sauce');
-      await inventoryPage.addToCart('Sauce Labs Backpack');
-      await inventoryPage.addToCart('Sauce Labs Bike Light');
+      await loginPage.login(sauceDemoUsers.standard.username, sauceDemoUsers.standard.password);
+      await inventoryPage.addToCart(storeProducts.backpack.name);
+      await inventoryPage.addToCart(storeProducts.bikeLight.name);
       await inventoryPage.openCart();
       await cartPage.checkout();
       await checkoutPage.fillCustomer(customer.firstName, customer.lastName, customer.postalCode);
