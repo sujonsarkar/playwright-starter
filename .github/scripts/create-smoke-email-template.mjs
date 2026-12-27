@@ -25,12 +25,10 @@ if (existsSync(resultsPath)) {
   };
 }
 
-const overall =
-  typeof counts.failed !== 'number' ? 'UNAVAILABLE' : counts.failed === 0 ? 'PASSED' : 'FAILED';
 const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
 const recipient = process.env.SMOKE_EMAIL_TO || '[recipient]';
 const testedBranch = process.env.TESTED_BRANCH || 'unknown';
-const email = `Subject: Automation test run ${overall.toLowerCase()} (${counts.passed} passed, ${counts.failed} failed)
+const email = `Subject: Automation test run
 To: ${recipient}
 
 Hello,
@@ -41,12 +39,11 @@ The Playwright test run is complete.
 | --- | ---: | ---: |
 | Automation | ${counts.passed} | ${counts.failed} |
 
-Commit: ${process.env.GITHUB_SHA}
 Branch: ${testedBranch}
 Workflow run: ${runUrl}
 
 Regards,
-Playwright CI
+QA Automation Team
 `;
 
 writeFileSync('smoke-email-template.md', email);
