@@ -7,7 +7,7 @@ const baseURL = process.env.BASE_URL?.trim();
 
 if (!baseURL) {
   throw new Error(
-    'BASE_URL is missing. Set BASE_URL in your .env file before running Playwright tests.',
+    'BASE_URL is missing. Set it in .env for local runs or as a GitHub Actions repository variable for CI.',
   );
 }
 
@@ -25,8 +25,8 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     baseURL,
-    // Set to false to show browser windows during local runs; set to true to run headless.
-    headless: false,
+    // Show browser windows locally; run headless in CI.
+    headless: !!process.env.CI,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

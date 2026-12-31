@@ -16,6 +16,8 @@ Set `BASE_URL` in `.env` to the application under test. The credential-based log
 `TEST_USERNAME` and `TEST_PASSWORD`. Keep real credentials in environment variables or your CI
 secret store; never commit them.
 
+For GitHub Actions, add `BASE_URL` under **Settings → Secrets and variables → Actions → Variables**.
+
 ## Run
 
 ```bash
