@@ -3,10 +3,17 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const baseURL = process.env.BASE_URL || 'https://www.saucedemo.com';
+const baseURL = process.env.BASE_URL?.trim();
 
+if (!baseURL) {
+  throw new Error(
+    'BASE_URL is missing. Set BASE_URL in your .env file before running Playwright tests.',
+  );
+}
+
+/** Central Playwright runner, browser, and project configuration. */
 export default defineConfig({
-  testDir: './tests',
+  testDir: '../../tests',
   timeout: 30 * 1000,
   expect: {
     timeout: 5 * 1000,
@@ -18,6 +25,8 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     baseURL,
+    // Set to false to show browser windows during local runs; set to true to run headless.
+    headless: false,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

@@ -26,6 +26,7 @@ npm run test:regression  # run the full regression group
 npm run test:headed      # watch the browser
 npm run test:ui          # use Playwright UI mode
 npm run test:report      # open the HTML report
+npx playwright test --config=src/utils/driver.ts tests/login.spec.ts  # run one spec file
 npm run check            # typecheck, lint, and check formatting
 ```
 
@@ -53,7 +54,7 @@ summary and as an artifact.
 ## Layout
 
 ```text
-playwright.config.ts          # projects, timeouts, retries, and artifacts
+src/utils/driver.ts           # Playwright runner and browser configuration
 eslint.config.mjs             # TypeScript lint rules
 src/
   pages/                      # page objects
