@@ -2,10 +2,10 @@ import { expect, test } from '../src/fixtures/test-fixtures';
 import { storeProducts } from '../src/test-data/store-data';
 import { sauceDemoUsers } from '../src/test-data/users';
 
-/** @group regression */
-test.describe('Product details page', { tag: '@regression' }, () => {
-  /** @group smoke */
-  test.describe('Smoke scenarios', { tag: '@smoke' }, () => {
+test.describe(
+  'Running Product details page tests',
+  { tag: ['@productDetails', '@regression'] },
+  () => {
     test('Shows the selected product name, price, and description', async ({
       loginPage,
       inventoryPage,
@@ -21,5 +21,5 @@ test.describe('Product details page', { tag: '@regression' }, () => {
         storeProducts.backpack.descriptionText,
       );
     });
-  });
-});
+  },
+);

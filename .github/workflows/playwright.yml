@@ -30,6 +30,8 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,14 +58,14 @@ jobs:
 
       - name: Run full Playwright suite on pull requests
         if: ${{ github.event_name == 'pull_request' }}
-        run: npx playwright test
+        run: npx playwright test --config=src/utils/driver.ts
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
 
       - name: Run smoke tests after merge
         if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'schedule' }}
-        run: npx playwright test --grep @smoke --project=chromium --reporter=list,json
+        run: npx playwright test --config=src/utils/driver.ts --grep @smoke --project=chromium --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
@@ -71,7 +73,7 @@ jobs:
 
       - name: Run smoke tests on demand
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'smoke' }}
-        run: npx playwright test --grep @smoke --project=chromium --reporter=list,json
+        run: npx playwright test --config=src/utils/driver.ts --grep @smoke --project=chromium --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
@@ -79,7 +81,7 @@ jobs:
 
       - name: Run regression tests on demand
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_group == 'regression' }}
-        run: npx playwright test --grep @regression --reporter=list,json
+        run: npx playwright test --config=src/utils/driver.ts --grep @regression --reporter=list,json
         env:
           TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
