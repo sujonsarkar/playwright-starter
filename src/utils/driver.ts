@@ -4,6 +4,8 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 const baseURL = process.env.BASE_URL?.trim();
+const localHeadless = true; // Set true to hide the browser locally; false shows it.
+const headless = process.env.CI ? true : localHeadless;
 
 if (!baseURL) {
   throw new Error(
@@ -25,8 +27,7 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     baseURL,
-    // Show browser windows locally; run headless in CI.
-    headless: !!process.env.CI,
+    headless,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
