@@ -3,7 +3,7 @@ import { storeProducts } from '../src/test-data/store-data';
 import { sauceDemoUsers } from '../src/test-data/users';
 import { FakerData } from '../src/utils/FakerData';
 
-test.describe('Running Checkout page tests', { tag: ['@checkout', '@regression'] }, () => {
+test.describe('Running Checkout page tests', { tag: ['@checkout', '@regression' , '@smoke'] }, () => {
   for (const missing of ['first name', 'last name', 'postal code'] as const) {
     test(`Shows an error when ${missing} is missing`, async ({
       loginPage,

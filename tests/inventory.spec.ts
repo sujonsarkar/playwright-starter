@@ -2,7 +2,7 @@ import { expect, test } from '../src/fixtures/test-fixtures';
 import { expectedInventoryProductCount } from '../src/test-data/store-data';
 import { sauceDemoUsers } from '../src/test-data/users';
 
-test.describe('Running Inventory page tests', { tag: ['@inventory', '@regression'] }, () => {
+test.describe('Running Inventory page tests', { tag: ['@inventory', '@regression' , '@smoke'] }, () => {
   test('Sorts products by name and price in both directions', async ({
     loginPage,
     inventoryPage,

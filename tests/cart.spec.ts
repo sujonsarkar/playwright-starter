@@ -2,7 +2,7 @@ import { expect, test } from '../src/fixtures/test-fixtures';
 import { storeProducts } from '../src/test-data/store-data';
 import { sauceDemoUsers } from '../src/test-data/users';
 
-test.describe('Running cart page tests', { tag: ['@cart', '@regression'] }, () => {
+test.describe('Running cart page tests', { tag: ['@cart', '@regression', '@smoke'] }, () => {
   test('Adds multiple items and removes an item while updating the count', async ({
     loginPage,
     inventoryPage,

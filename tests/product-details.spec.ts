@@ -4,7 +4,7 @@ import { sauceDemoUsers } from '../src/test-data/users';
 
 test.describe(
   'Running Product details page tests',
-  { tag: ['@productDetails', '@regression'] },
+  { tag: ['@productDetails', '@regression' , '@smoke'] },
   () => {
     test('Shows the selected product name, price, and description', async ({
       loginPage,
